@@ -1,0 +1,137 @@
+# Only here so Netlify knows where the Break Quiz backend lives.
+# There is still no build command - every file in this folder is finished.
+[build]
+  publish = "."
+  functions = "netlify/functions"
+
+# The publish folder is this whole project folder, so everything that is not
+# part of the website (Android source, tests, build files, the Firebase
+# function source, local env files) is answered with a 404 instead of being
+# served. Each rule names one folder or file - there is deliberately no
+# catch-all, because a catch-all would also swallow the site itself.
+# See DEPLOY.md.
+[[redirects]]
+  from = "/netlify/*"
+  to = "/404"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/.env"
+  to = "/404"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/app/*"
+  to = "/404"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/functions/*"
+  to = "/404"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/tests/*"
+  to = "/404"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/gradle/*"
+  to = "/404"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/build/*"
+  to = "/404"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/.gradle/*"
+  to = "/404"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/.idea/*"
+  to = "/404"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/.github/*"
+  to = "/404"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/.vscode/*"
+  to = "/404"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/package.json"
+  to = "/404"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/package-lock.json"
+  to = "/404"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/settings.gradle.kts"
+  to = "/404"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/build.gradle.kts"
+  to = "/404"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/gradle.properties"
+  to = "/404"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/local.properties"
+  to = "/404"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/firebase.push.json"
+  to = "/404"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/DEPLOY.md"
+  to = "/404"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/RELEASE-CHECKLIST.md"
+  to = "/404"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/PLAY-STORE-ANSWERS.md"
+  to = "/404"
+  status = 404
+  force = true

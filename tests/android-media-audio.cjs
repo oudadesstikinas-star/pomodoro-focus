@@ -1,0 +1,38 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const javaRoot='app/src/main/java/com/example/myapplication/';
+const service=fs.readFileSync(javaRoot+'FocusService.java','utf8');
+const runtime=fs.readFileSync(javaRoot+'FocusRuntime.java','utf8');
+const activity=fs.readFileSync(javaRoot+'MainActivity.java','utf8');
+const play=service.slice(service.indexOf('    private void play('),service.indexOf('    private void silence('));
+assert.match(play,/setUsage\(AudioAttributes.USAGE_MEDIA\)/,'Cached and fallback audio share media routing');
+assert.ok(play.indexOf('setAudioAttributes')<play.indexOf('setDataSource'),'Routing is set before either audio source');
+assert.doesNotMatch(service,/USAGE_ALARM|STREAM_ALARM|RingtoneManager|TYPE_ALARM|TYPE_NOTIFICATION/,'No device alarm or notification audio fallback');
+assert.match(play,/openRawResourceFd\(R.raw.focus_completion\)/,'Missing cached tone uses the packaged media sound');
+assert.doesNotMatch(service+activity,/setStreamVolume|adjustStreamVolume|setSpeakerphoneOn|setPreferredDevice|FLAG_AUDIBILITY_ENFORCED/,'Playback cannot raise system volume or force the phone speaker');
+assert.match(activity,/setVolumeControlStream\(android.media.AudioManager.STREAM_MUSIC\)/,'In-app volume buttons control media volume');
+const disconnected=service.slice(service.indexOf('private final BroadcastReceiver outputDisconnected'),service.indexOf('@Override public int onStartCommand'));
+assert.match(disconnected,/ACTION_AUDIO_BECOMING_NOISY[\s\S]*silence\(\)/,'Disconnecting headphones stops playback');
+assert.match(service,/unregisterReceiver\(outputDisconnected\)/,'Output receiver is cleaned up with the service');
+const post=runtime.slice(runtime.indexOf('    static void post('),runtime.indexOf('    static boolean fullScreenAllowed('));
+assert.match(post,/notification\(c, TIMER_COMPLETION/,'Every completion and error notice uses the new silent channel');
+assert.match(post,/setSilent\(true\).setSound\(null\).setVibrate\(new long\[0\]\)/,'Completion notices cannot make an independent notification sound');
+const notice=service.slice(service.indexOf('    private void showNotification('),service.indexOf('    private void play('));
+assert.match(notice,/setSilent\(true\).setSound\(null\)/,'Foreground playback notice is also silent');
+const channel=runtime.slice(runtime.indexOf('NotificationChannel completion ='),runtime.indexOf('manager.createNotificationChannel(completion);'));
+assert.match(channel,/completion.setSound\(null, null\)/);assert.match(channel,/completion.enableVibration\(false\)/);
+const fallback=fs.readFileSync('app/src/main/res/raw/focus_completion.wav');
+assert.equal(fallback.toString('ascii',0,4),'RIFF');assert.equal(fallback.toString('ascii',8,12),'WAVE');
+assert.ok(fallback.length>44,'Packaged fallback contains sound');
+for(const file of ['index.html','app/src/main/assets/index.html']){
+ const html=fs.readFileSync(file,'utf8');
+ const slice=(a,b)=>html.slice(html.indexOf(a),html.indexOf(b,html.indexOf(a)));
+ const calls=[];
+ const ctx={_completionAlarmPrimedId:'',_lastCompletedSessionId:'',window:{AndroidFocus:{},AndroidNotifications:{sendNotification:()=>calls.push('notification')}},HAS_NATIVE_ANDROID_NOTIFICATIONS:true,notifEnabled:false,document:{getElementById:()=>({})},getSelectedAlarm:()=>({id:'chime'}),playAlarmDefinition:()=>calls.push('web-audio'),notificationTargetUrl:()=>'',reportError:err=>{throw Error(err)}};
+ Object.assign(ctx,{cloudRequestsAllowed:()=>true,cloudRetryDelay:ms=>ms,cloudObserveFailure:()=>false});Object.assign(ctx,{markCloudPending:()=>'',cloudPendingToken:()=>'',acknowledgeCloudSnapshot(){},queueCloudSaveRetry(){},activityPresenceBeat(){},markActivityOffline:async()=>{},activityPresenceSignature:()=>[],mergeActivityPresence:(a,b)=>b||a||{clients:{}},noteActivityPublished(){},isLiveStudyFollower:()=>false,friendIsOnline:()=>false,publicActivityPresence:()=>({clients:{}}),normalizeActivityPresence:raw=>raw||{clients:{}}});vm.createContext(ctx);
+ vm.runInContext(slice('function sendNotif(', '\nfunction '),ctx);
+ vm.runInContext(slice('function triggerAlarmOnce(){','function stopAlarmLoop(){'),ctx);
+ ctx.sendNotif('Focus done!','Done');ctx.sendNotif('Break over!','Done');ctx.triggerAlarmOnce();
+ assert.deepEqual(calls,[],'Android completion has no second WebView or notification-bridge sound');
+ delete ctx.window.AndroidFocus;ctx.triggerAlarmOnce();assert.deepEqual(calls,['web-audio'],'Website playback remains available');
+}
+console.log('Passed media routing/volume invariants, packaged fallback, silent completion/error/foreground notices, headphone-disconnect cleanup and no duplicate WebView sound.');

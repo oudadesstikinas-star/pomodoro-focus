@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+
+Sitemap: https://extraordinary-monstera-bad34c.netlify.app/sitemap.xml

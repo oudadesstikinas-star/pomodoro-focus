@@ -1,0 +1,33 @@
+{
+  "id": "/pomodoro-focus/",
+  "name": "Pomodoro Focus",
+  "short_name": "Pomodoro",
+  "description": "A cozy Pomodoro focus timer with records, tasks, themes, music, and custom backgrounds.",
+  "lang": "en",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#102033",
+  "theme_color": "#102033",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-maskable.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}

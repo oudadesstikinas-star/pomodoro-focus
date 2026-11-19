@@ -1,0 +1,51 @@
+# ============================================================
+#  NEVER COMMIT — secrets
+#  Anything here would be permanently readable in git history,
+#  even if you delete the file in a later commit.
+# ============================================================
+*.jks
+*.keystore
+keystore.properties
+.env
+.env.*
+!.env.example
+service-account*.json
+*serviceAccount*.json
+firebase-debug.log
+firestore-debug.log
+.firebase/
+
+# ============================================================
+#  Build output and machine-local files
+#  Regenerated on every build — never belongs in a repo.
+# ============================================================
+.gradle/
+build/
+app/build/
+app/release/
+local.properties
+*.apk
+*.aab
+node_modules/
+.netlify/
+*.log
+
+# Android Studio / IntelliJ settings (specific to your PC)
+.idea/
+
+# Operating system junk
+.DS_Store
+Thumbs.db
+
+# ============================================================
+#  Large source material the app does NOT use
+#  The app ships the resized/converted copies in wallpapers/,
+#  app/src/main/assets/ and dark_ambient_loops/*.ogg.
+#  These originals stay on your PC, they are just not uploaded.
+#  Delete these lines if you want GitHub as a backup for them
+#  (adds roughly 75 MB to the repo).
+# ============================================================
+apk pomodoro pictures/
+website pomodoro pictures/
+dark_ambient_loops/ambience/
+dark_ambient_loops/ambience_sounds.zip

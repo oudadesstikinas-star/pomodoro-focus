@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">Pomodoro Focus</string>
+    <string name="focus_accessibility_description">Returns to Home when an app you selected is opened during a focus session, and locks the screen in Lock Phone and Flip Phone modes. Reads app names only, never screen contents.</string>
+</resources>
